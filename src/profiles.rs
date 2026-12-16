@@ -1,0 +1,91 @@
+use crate::model::{DiskBus, NetworkMode, NicModel, OsType};
+
+/// Recommended default hardware profile for each supported OS family.
+#[derive(Debug, Clone)]
+pub struct OsProfile {
+    pub default_name: &'static str,
+    pub cpus: u16,
+    pub memory_mib: u32,
+    pub disk_size_gib: u64,
+    pub disk_bus: DiskBus,
+    pub nic_model: NicModel,
+    pub network_mode: NetworkMode,
+    pub display_width: u16,
+    pub display_height: u16,
+    pub rtc_utc: bool,
+    pub enable_audio: bool,
+    pub enable_tablet: bool,
+    pub enable_virtio_rnd: bool,
+    pub install_hint: &'static str,
+}
+
+impl OsProfile {
+    pub fn for_os(os_type: OsType) -> Self {
+        match os_type {
+            OsType::Windows => Self {
+                default_name: "Windows VM",
+                cpus: 4,
+                memory_mib: 4096,
+                disk_size_gib: 64,
+                disk_bus: DiskBus::AhciHd,
+                nic_model: NicModel::E1000,
+                network_mode: NetworkMode::TapAuto,
+                display_width: 1280,
+                display_height: 800,
+                rtc_utc: false,
+                enable_audio: true,
+                enable_tablet: true,
+                enable_virtio_rnd: false,
+                install_hint: "Tip: AHCI + e1000 work out of the box with Windows installers. Attach virtio-win.iso as a secondary CD-ROM if you switch to VirtIO.",
+            },
+            OsType::Linux => Self {
+                default_name: "Linux VM",
+                cpus: 2,
+                memory_mib: 2048,
+                disk_size_gib: 32,
+                disk_bus: DiskBus::VirtioBlk,
+                nic_model: NicModel::VirtioNet,
+                network_mode: NetworkMode::TapAuto,
+                display_width: 1280,
+                display_height: 800,
+                rtc_utc: true,
+                enable_audio: true,
+                enable_tablet: true,
+                enable_virtio_rnd: true,
+                install_hint: "Tip: Uses UEFI NVRAM (UEFI_VARS.fd) so GRUB / systemd-boot entries persist across reboots.",
+            },
+            OsType::MidnightBsd => Self {
+                default_name: "MidnightBSD VM",
+                cpus: 2,
+                memory_mib: 2048,
+                disk_size_gib: 32,
+                disk_bus: DiskBus::VirtioBlk,
+                nic_model: NicModel::VirtioNet,
+                network_mode: NetworkMode::TapAuto,
+                display_width: 1024,
+                display_height: 768,
+                rtc_utc: true,
+                enable_audio: false,
+                enable_tablet: true,
+                enable_virtio_rnd: true,
+                install_hint: "Tip: Attach a MidnightBSD ISO image. VirtIO disk, VirtIO network, UEFI GOP framebuffer, and COM1 serial console are enabled.",
+            },
+            OsType::FreeBsd => Self {
+                default_name: "FreeBSD VM",
+                cpus: 2,
+                memory_mib: 2048,
+                disk_size_gib: 32,
+                disk_bus: DiskBus::VirtioBlk,
+                nic_model: NicModel::VirtioNet,
+                network_mode: NetworkMode::TapAuto,
+                display_width: 1024,
+                display_height: 768,
+                rtc_utc: true,
+                enable_audio: false,
+                enable_tablet: true,
+                enable_virtio_rnd: true,
+                install_hint: "Tip: Attach a FreeBSD disc1 or bootonly ISO. VirtIO disk, VirtIO network, UEFI GOP framebuffer, and COM1 serial console are enabled.",
+            },
+        }
+    }
+}

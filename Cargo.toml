@@ -1,0 +1,17 @@
+[package]
+name = "bh"
+version = "0.1.0"
+edition = "2021"
+description = "Graphical GTK4 Virtual Machine Manager for bhyve"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6"
+flate2 = "1"
+gtk4 = { version = "0.9", features = ["v4_12"] }
+libc = "0.2"
+png = "0.17"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

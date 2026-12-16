@@ -1,0 +1,176 @@
+/* BH — bhyve VM Manager Stylesheet */
+
+.sidebar-pane {
+    background-color: alpha(@window_bg_color, 0.96);
+    border-right: 1px solid alpha(@borders, 0.8);
+}
+
+.vm-row {
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin: 2px 6px;
+}
+
+.vm-row-title {
+    font-weight: 700;
+    font-size: 13.5px;
+}
+
+.vm-row-subtitle {
+    font-size: 11.5px;
+    opacity: 0.72;
+}
+
+/* OS Badges */
+.os-badge {
+    font-weight: 800;
+    font-size: 10.5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    color: #ffffff;
+    min-width: 38px;
+}
+
+.os-badge-windows {
+    background-color: #0078d4;
+}
+
+.os-badge-linux {
+    background-color: #d97706;
+}
+
+.os-badge-midnightbsd {
+    background-color: #4f46e5;
+}
+
+.os-badge-freebsd {
+    background-color: #b91c1c;
+}
+
+/* OS Picker Cards in Create Dialog */
+.os-choice-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+}
+
+/* State Pills */
+.state-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.state-running {
+    background-color: alpha(#16a34a, 0.20);
+    color: #22c55e;
+}
+
+.state-starting {
+    background-color: alpha(#eab308, 0.22);
+    color: #eab308;
+}
+
+.state-stopping {
+    background-color: alpha(#f97316, 0.22);
+    color: #f97316;
+}
+
+.state-stopped {
+    background-color: alpha(#64748b, 0.20);
+    color: #94a3b8;
+}
+
+.state-error {
+    background-color: alpha(#ef4444, 0.22);
+    color: #ef4444;
+}
+
+/* VM Workspace Banner & Display */
+.vm-banner {
+    padding: 8px 14px;
+    border-bottom: 1px solid alpha(@borders, 0.7);
+}
+
+.vm-display-toolbar {
+    padding: 4px 10px;
+    background-color: #161920;
+    color: #e2e8f0;
+    border-bottom: 1px solid #262c38;
+}
+
+.vm-display-toolbar button,
+.vm-display-toolbar menubutton > button,
+.vm-display-toolbar togglebutton {
+    color: #e2e8f0;
+}
+
+.vm-canvas {
+    background-color: #0f1217;
+}
+
+.vm-powered-off {
+    background-color: #11141b;
+    color: #e2e8f0;
+}
+
+.vm-powered-off-card {
+    background-color: #1a1f2b;
+    border: 1px solid #2b3245;
+    border-radius: 14px;
+    padding: 28px 34px;
+}
+
+.vm-error-banner {
+    background-color: alpha(#dc2626, 0.18);
+    border: 1px solid alpha(#ef4444, 0.55);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+/* Overview Cards */
+.info-card {
+    background-color: alpha(@card_bg_color, 0.85);
+    border: 1px solid alpha(@borders, 0.7);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.card-heading {
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+}
+
+.dim-key {
+    opacity: 0.7;
+    font-size: 12.5px;
+}
+
+.mono-box {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.console-view {
+    font-family: monospace;
+    font-size: 12px;
+    background-color: #0d1016;
+    color: #d8dee9;
+    padding: 8px;
+}
+
+/* Status bar */
+.status-bar {
+    padding: 4px 12px;
+    border-top: 1px solid alpha(@borders, 0.7);
+    font-size: 11.5px;
+    opacity: 0.85;
+}
+
+/* Welcome cards */
+.welcome-card {
+    border-radius: 12px;
+    padding: 16px 18px;
+}
