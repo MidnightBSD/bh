@@ -1088,4 +1088,48 @@ mod tests {
             assert!(args.contains(&"com1,stdio".to_string()));
         }
     }
+
+    #[test]
+    fn test_build_bhyve_args_arcaos() {
+        let prof = crate::profiles::OsProfile::for_os(OsType::ArcaOs);
+        let vm = VmConfig {
+            id: "bh-arcaos-123456".into(),
+            bhyve_name: "bh-arcaos-123456".into(),
+            name: prof.default_name.to_string(),
+            os_type: OsType::ArcaOs,
+            uuid: "00000000-0000-4000-8000-000000000003".into(),
+            cpus: prof.cpus,
+            memory_mib: prof.memory_mib,
+            disk_size_gib: prof.disk_size_gib,
+            disk_bus: prof.disk_bus,
+            disk_path: PathBuf::from("/tmp/disk0.img"),
+            iso_path: Some(PathBuf::from("/tmp/arcaos-5.1.iso")),
+            secondary_iso_path: None,
+            network_mode: NetworkMode::TapAuto,
+            nic_model: prof.nic_model,
+            mac_address: "58:9c:fc:44:55:66".into(),
+            display_width: prof.display_width,
+            display_height: prof.display_height,
+            vga_mode: prof.vga_mode,
+            vnc_bind: "127.0.0.1".into(),
+            vnc_port: 5902,
+            vnc_wait: false,
+            firmware_mode: FirmwareMode::UefiSingle,
+            uefi_vars_path: None,
+            rtc_utc: prof.rtc_utc,
+            enable_audio: prof.enable_audio,
+            enable_tablet: prof.enable_tablet,
+            enable_virtio_rnd: prof.enable_virtio_rnd,
+            extra_args: String::new(),
+            notes: String::new(),
+            created_at: Utc::now(),
+        };
+
+        let args = build_bhyve_args(&vm, Some("tap2")).unwrap();
+        assert!(!args.contains(&"-u".to_string())); // ArcaOS uses local RTC
+        assert!(args.contains(&"4,ahci-hd,/tmp/disk0.img".to_string()));
+        assert!(args.contains(&"6,e1000,tap2,mac=58:9c:fc:44:55:66".to_string()));
+        assert!(args.contains(&"29,fbuf,tcp=127.0.0.1:5902,w=1024,h=768,vga=off".to_string()));
+        assert!(!args.contains(&"8,virtio-rnd".to_string()));
+    }
 }

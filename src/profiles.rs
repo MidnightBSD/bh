@@ -168,6 +168,24 @@ impl OsProfile {
                 enable_virtio_rnd: false,
                 install_hint: "Requires at least 4 GiB RAM. Uses fbuf vga=off for UEFI GOP; in the OpenIndiana guest, override the video driver using vgapci (update_drv -a -i '\"pcifb5d,40fb\"' vgapci) or the vmware/scfb Xorg driver for MATE/X11.",
             },
+            OsType::ArcaOs => Self {
+                default_name: "ArcaOS VM",
+                cpus: 2,
+                memory_mib: 2048,
+                min_memory_mib: 512,
+                disk_size_gib: 20,
+                disk_bus: DiskBus::AhciHd,
+                nic_model: NicModel::E1000,
+                network_mode: NetworkMode::TapAuto,
+                display_width: 1024,
+                display_height: 768,
+                vga_mode: VgaMode::Off,
+                rtc_utc: false,
+                enable_audio: true,
+                enable_tablet: true,
+                enable_virtio_rnd: false,
+                install_hint: "Requires ArcaOS 5.0.6+ (or 5.1 UEFI) to work with fbuf vga=off, which prevents legacy VGA register probing. Uses AHCI SATA (OS2AHCI), Intel e1000, Intel HDA (UNIAUD), and local-time RTC.",
+            },
         }
     }
 }

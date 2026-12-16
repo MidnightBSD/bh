@@ -16,10 +16,11 @@ pub enum OsType {
     OpenBsd,
     NetBsd,
     OpenIndiana,
+    ArcaOs,
 }
 
 impl OsType {
-    pub const ALL: [OsType; 8] = [
+    pub const ALL: [OsType; 9] = [
         OsType::Windows,
         OsType::Linux,
         OsType::MidnightBsd,
@@ -28,6 +29,7 @@ impl OsType {
         OsType::OpenBsd,
         OsType::NetBsd,
         OsType::OpenIndiana,
+        OsType::ArcaOs,
     ];
 
     pub fn display_name(self) -> &'static str {
@@ -40,6 +42,7 @@ impl OsType {
             OsType::OpenBsd => "OpenBSD",
             OsType::NetBsd => "NetBSD",
             OsType::OpenIndiana => "OpenIndiana",
+            OsType::ArcaOs => "ArcaOS",
         }
     }
 
@@ -53,6 +56,7 @@ impl OsType {
             OsType::OpenBsd => "OBSD",
             OsType::NetBsd => "NBSD",
             OsType::OpenIndiana => "OI",
+            OsType::ArcaOs => "ARCA",
         }
     }
 
@@ -66,6 +70,7 @@ impl OsType {
             OsType::OpenBsd => "os-badge-openbsd",
             OsType::NetBsd => "os-badge-netbsd",
             OsType::OpenIndiana => "os-badge-openindiana",
+            OsType::ArcaOs => "os-badge-arcaos",
         }
     }
 
@@ -95,6 +100,9 @@ impl OsType {
             OsType::OpenIndiana => {
                 "illumos UEFI (vga=off, 4 GiB min RAM) + AHCI SATA + VirtIO NIC + vgapci/Xorg video driver notes"
             }
+            OsType::ArcaOs => {
+                "ArcaOS 5.0.6+ UEFI (vga=off) + AHCI SATA + e1000 NIC + Intel HDA + local-time RTC"
+            }
         }
     }
 
@@ -108,6 +116,7 @@ impl OsType {
             OsType::OpenBsd => 5,
             OsType::NetBsd => 6,
             OsType::OpenIndiana => 7,
+            OsType::ArcaOs => 8,
         }
     }
 
@@ -120,7 +129,8 @@ impl OsType {
             4 => OsType::DragonFlyBsd,
             5 => OsType::OpenBsd,
             6 => OsType::NetBsd,
-            _ => OsType::OpenIndiana,
+            7 => OsType::OpenIndiana,
+            _ => OsType::ArcaOs,
         }
     }
 }

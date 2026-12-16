@@ -28,6 +28,7 @@ A native graphical desktop application written in Rust and GTK4 for creating, or
 | **OpenBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | Uses `fbuf vga=off` for UEFI GOP, VirtIO disk (`sd0`), VirtIO network (`vio0`), `virtio-rnd`, and `com0` serial console. |
 | **NetBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | VirtIO disk (`ld0`), VirtIO network (`vioif0`), `virtio-rnd`, UEFI GOP framebuffer, and `com0` serial console. |
 | **OpenIndiana** | 2 vCPU / 4 GiB min / 40 GiB | `ahci-hd` | `virtio-net` | UTC (`-u`) | Minimum 4 GiB RAM enforced; uses `fbuf vga=off` for UEFI GOP (inside OpenIndiana, override video via `vgapci` (`update_drv -a -i '"pcifb5d,40fb"' vgapci`) or the `vmware`/`scfb` Xorg driver). |
+| **ArcaOS** | 2 vCPU / 2 GiB / 20 GiB | `ahci-hd` | `e1000` | Local time | Requires **ArcaOS 5.0.6+** to work with `fbuf vga=off` (prevents legacy VGA register probing). Uses AHCI (`OS2AHCI`), Intel `e1000`, Intel HDA (`UNIAUD`), and xHCI tablet. |
 
 ### Embedded Graphical VM Display
 - **Pure-Rust RFB 3.8 (VNC) Client** rendered directly inside the GTK4 main window — no external VNC viewer required.
@@ -142,7 +143,7 @@ Each VM is stored in its own directory:
 
 - `src/main.rs` — GTK4 application bootstrap
 - `src/model.rs` — VM configuration, OS types, device enums, UUID/MAC/name generators
-- `src/profiles.rs` — Hardware presets for Windows, Linux, MidnightBSD, FreeBSD, DragonFly BSD, OpenBSD, NetBSD, and OpenIndiana
+- `src/profiles.rs` — Hardware presets for Windows, Linux, MidnightBSD, FreeBSD, DragonFly BSD, OpenBSD, NetBSD, OpenIndiana, and ArcaOS
 - `src/storage.rs` — JSON persistence, sparse disk creation, sparse-aware cloning, and VNC port allocation
 - `src/bhyve.rs` — `bhyve`/`bhyvectl` command builder, supervisor loop, reboot handling, TAP/bridge management, and log capture
 - `src/vnc/client.rs` — Pure-Rust RFB 3.8 client (`Raw`, `Zlib`, `CopyRect`, `DesktopSize`) and PNG screenshot encoder

@@ -166,7 +166,7 @@ pub fn build_main_window(app: &Application) {
     let btn_new = Button::with_label("+ New VM");
     btn_new.add_css_class("suggested-action");
     btn_new.set_tooltip_text(Some(
-        "Create a new Windows, Linux, MidnightBSD, FreeBSD, DragonFly BSD, OpenBSD, NetBSD, or OpenIndiana VM",
+        "Create a new Windows, Linux, BSD, OpenIndiana, or ArcaOS virtual machine",
     ));
     let btn_clone = Button::with_label("Copy");
     btn_clone.set_tooltip_text(Some("Clone selected virtual machine"));
@@ -1456,6 +1456,15 @@ fn rebuild_overview_tab(state: &Rc<RefCell<AppState>>, ui: &UiHandles, vm: &VmCo
         oi_note.set_margin_top(6);
         oi_note.add_css_class("dim-key");
         net_card.append(&oi_note);
+    } else if vm.os_type == OsType::ArcaOs {
+        let arca_note = Label::new(Some(
+            "ArcaOS Guest Notes: Requires ArcaOS 5.0.6+ to work with fbuf vga=off (disables legacy VGA register probing). Configured with AHCI SATA (OS2AHCI), Intel e1000, Intel HDA (UNIAUD), and local-time RTC.",
+        ));
+        arca_note.set_wrap(true);
+        arca_note.set_xalign(0.0);
+        arca_note.set_margin_top(6);
+        arca_note.add_css_class("dim-key");
+        net_card.append(&arca_note);
     }
     ui.overview_container.append(&net_card);
 

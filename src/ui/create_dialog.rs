@@ -81,8 +81,8 @@ pub fn show_create_vm_dialog<F>(
         if os == initial_os {
             btn.set_active(true);
         }
-        let col = (idx % 4) as i32;
-        let row = (idx / 4) as i32;
+        let col = (idx % 3) as i32;
+        let row = (idx / 3) as i32;
         os_grid.attach(&btn, col, row, 1, 1);
         os_buttons.push((os, btn));
     }

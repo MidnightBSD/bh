@@ -63,6 +63,10 @@
     background-color: #0284c7;
 }
 
+.os-badge-arcaos {
+    background-color: #7c3aed;
+}
+
 /* OS Picker Cards in Create Dialog */
 .os-choice-btn {
     padding: 10px 12px;
