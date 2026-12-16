@@ -1,5 +1,5 @@
 use crate::model::{
-    DiskBus, FirmwareMode, NetworkMode, NicModel, OsType, STANDARD_RESOLUTIONS,
+    DiskBus, FirmwareMode, NetworkMode, NicModel, OsType, VgaMode, STANDARD_RESOLUTIONS,
 };
 use crate::profiles::OsProfile;
 use crate::storage::NewVmParams;
@@ -50,14 +50,16 @@ pub fn show_create_vm_dialog<F>(
     os_heading.add_css_class("card-heading");
     root.append(&os_heading);
 
-    let os_row = GtkBox::new(Orientation::Horizontal, 8);
-    os_row.set_homogeneous(true);
+    let os_grid = Grid::new();
+    os_grid.set_row_spacing(8);
+    os_grid.set_column_spacing(8);
+    os_grid.set_column_homogeneous(true);
 
     let selected_os = Rc::new(Cell::new(initial_os));
     let mut os_buttons: Vec<(OsType, ToggleButton)> = Vec::new();
     let mut first_btn: Option<ToggleButton> = None;
 
-    for os in OsType::ALL {
+    for (idx, os) in OsType::ALL.iter().copied().enumerate() {
         let btn = ToggleButton::new();
         btn.add_css_class("os-choice-btn");
         let inner = GtkBox::new(Orientation::Vertical, 4);
@@ -79,10 +81,12 @@ pub fn show_create_vm_dialog<F>(
         if os == initial_os {
             btn.set_active(true);
         }
-        os_row.append(&btn);
+        let col = (idx % 4) as i32;
+        let row = (idx / 4) as i32;
+        os_grid.attach(&btn, col, row, 1, 1);
         os_buttons.push((os, btn));
     }
-    root.append(&os_row);
+    root.append(&os_grid);
 
     let initial_profile = OsProfile::for_os(initial_os);
 
@@ -158,7 +162,7 @@ pub fn show_create_vm_dialog<F>(
     let mem_spin = SpinButton::new(
         Some(&Adjustment::new(
             initial_profile.memory_mib as f64,
-            256.0,
+            initial_profile.min_memory_mib as f64,
             131072.0,
             256.0,
             1024.0,
@@ -169,10 +173,13 @@ pub fn show_create_vm_dialog<F>(
     );
     mem_spin.set_hexpand(true);
     mem_box.append(&mem_spin);
-    for (label, mib) in [("2G", 2048.0), ("4G", 4096.0), ("8G", 8192.0), ("16G", 16384.0)] {
+    for (label, mib) in [("2G", 2048.0_f64), ("4G", 4096.0), ("8G", 8192.0), ("16G", 16384.0)] {
         let pbtn = Button::with_label(label);
         let spin_c = mem_spin.clone();
-        pbtn.connect_clicked(move |_| spin_c.set_value(mib));
+        pbtn.connect_clicked(move |_| {
+            let min_v = spin_c.adjustment().lower();
+            spin_c.set_value(mib.max(min_v));
+        });
         mem_box.append(&pbtn);
     }
     grid.attach(&mem_box, 1, row, 2, 1);
@@ -252,8 +259,9 @@ pub fn show_create_vm_dialog<F>(
     grid.attach(&nic_dd, 1, row, 2, 1);
     row += 1;
 
-    // Display Resolution
-    grid.attach(&field_label("Display Size"), 0, row, 1, 1);
+    // Display Resolution & VGA Mode
+    grid.attach(&field_label("Display & VGA"), 0, row, 1, 1);
+    let disp_box = GtkBox::new(Orientation::Horizontal, 8);
     let res_labels: Vec<String> = STANDARD_RESOLUTIONS
         .iter()
         .map(|(w, h)| format!("{w} × {h}"))
@@ -264,7 +272,19 @@ pub fn show_create_vm_dialog<F>(
         initial_profile.display_width,
         initial_profile.display_height,
     ));
-    grid.attach(&res_dd, 1, row, 2, 1);
+    let vga_dd = DropDown::new(
+        Some(StringList::new(&[
+            VgaMode::Io.display_name(),
+            VgaMode::Off.display_name(),
+            VgaMode::On.display_name(),
+        ])),
+        None::<gtk4::Expression>,
+    );
+    vga_dd.set_selected(initial_profile.vga_mode.to_index());
+    vga_dd.set_hexpand(true);
+    disp_box.append(&res_dd);
+    disp_box.append(&vga_dd);
+    grid.attach(&disp_box, 1, row, 2, 1);
     row += 1;
 
     // Firmware
@@ -348,6 +368,7 @@ pub fn show_create_vm_dialog<F>(
         let bus_c = disk_bus_dropdown.clone();
         let nic_c = nic_dd.clone();
         let res_c = res_dd.clone();
+        let vga_c = vga_dd.clone();
         let utc_c = chk_utc.clone();
         let audio_c = chk_audio.clone();
         let tablet_c = chk_tablet.clone();
@@ -370,11 +391,13 @@ pub fn show_create_vm_dialog<F>(
                 name_c.set_text(prof.default_name);
             }
             cpu_c.set_value(prof.cpus as f64);
+            mem_c.adjustment().set_lower(prof.min_memory_mib as f64);
             mem_c.set_value(prof.memory_mib as f64);
             disk_c.set_value(prof.disk_size_gib as f64);
             bus_c.set_selected(prof.disk_bus.to_index());
             nic_c.set_selected(prof.nic_model.to_index());
             res_c.set_selected(resolution_index(prof.display_width, prof.display_height));
+            vga_c.set_selected(prof.vga_mode.to_index());
             utc_c.set_active(prof.rtc_utc);
             audio_c.set_active(prof.enable_audio);
             tablet_c.set_active(prof.enable_tablet);
@@ -455,6 +478,7 @@ pub fn show_create_vm_dialog<F>(
                 nic_model: NicModel::from_index(nic_dd.selected()),
                 display_width,
                 display_height,
+                vga_mode: VgaMode::from_index(vga_dd.selected()),
                 firmware_mode,
                 rtc_utc: chk_utc.is_active(),
                 enable_audio: chk_audio.is_active(),

@@ -1,4 +1,4 @@
-use crate::model::{FirmwareMode, NetworkMode, VmConfig, VmState};
+use crate::model::{FirmwareMode, NetworkMode, VgaMode, VmConfig, VmState};
 use crate::storage::{DEFAULT_UEFI_CODE, DEFAULT_UEFI_SINGLE};
 use anyhow::{anyhow, Context, Result};
 use chrono::Local;
@@ -221,6 +221,9 @@ pub fn build_bhyve_args(vm: &VmConfig, resolved_net_iface: Option<&str>) -> Resu
         vm.display_width.clamp(640, 1920),
         vm.display_height.clamp(480, 1200)
     );
+    if vm.vga_mode != VgaMode::Io {
+        fbuf.push_str(&format!(",vga={}", vm.vga_mode.bhyve_value()));
+    }
     if vm.vnc_wait {
         fbuf.push_str(",wait");
     }
@@ -990,6 +993,7 @@ mod tests {
             mac_address: "58:9c:fc:11:22:33".into(),
             display_width: 1280,
             display_height: 800,
+            vga_mode: VgaMode::Io,
             vnc_bind: "127.0.0.1".into(),
             vnc_port: 5900,
             vnc_wait: false,
@@ -1019,7 +1023,15 @@ mod tests {
 
     #[test]
     fn test_build_bhyve_args_bsd_and_linux() {
-        for os in [OsType::Linux, OsType::MidnightBsd, OsType::FreeBsd] {
+        for os in [
+            OsType::Linux,
+            OsType::MidnightBsd,
+            OsType::FreeBsd,
+            OsType::DragonFlyBsd,
+            OsType::OpenBsd,
+            OsType::NetBsd,
+            OsType::OpenIndiana,
+        ] {
             let prof = crate::profiles::OsProfile::for_os(os);
             let vm = VmConfig {
                 id: format!("bh-{}-123456", os.short_label().to_lowercase()),
@@ -1041,6 +1053,7 @@ mod tests {
                 mac_address: "58:9c:fc:aa:bb:cc".into(),
                 display_width: prof.display_width,
                 display_height: prof.display_height,
+                vga_mode: prof.vga_mode,
                 vnc_bind: "127.0.0.1".into(),
                 vnc_port: 5901,
                 vnc_wait: false,
@@ -1057,9 +1070,21 @@ mod tests {
 
             let args = build_bhyve_args(&vm, Some("tap1")).unwrap();
             assert!(args.contains(&"-u".to_string()));
-            assert!(args.contains(&"4,virtio-blk,/tmp/disk0.img".to_string()));
+            let expected_disk = format!("4,{},/tmp/disk0.img", prof.disk_bus.bhyve_driver());
+            assert!(args.contains(&expected_disk));
             assert!(args.contains(&"6,virtio-net,tap1,mac=58:9c:fc:aa:bb:cc".to_string()));
-            assert!(args.contains(&"8,virtio-rnd".to_string()));
+            if prof.vga_mode == VgaMode::Off {
+                assert!(args.iter().any(|a| a.starts_with("29,fbuf,") && a.contains(",vga=off")));
+            }
+            if os == OsType::OpenIndiana {
+                assert!(prof.memory_mib >= 4096);
+                assert!(prof.min_memory_mib >= 4096);
+            }
+            if prof.enable_virtio_rnd {
+                assert!(args.contains(&"8,virtio-rnd".to_string()));
+            } else {
+                assert!(!args.contains(&"8,virtio-rnd".to_string()));
+            }
             assert!(args.contains(&"com1,stdio".to_string()));
         }
     }

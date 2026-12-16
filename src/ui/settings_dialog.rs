@@ -1,7 +1,8 @@
 use crate::model::{
-    generate_mac_address, DiskBus, FirmwareMode, NetworkMode, NicModel, OsType, VmConfig,
+    generate_mac_address, DiskBus, FirmwareMode, NetworkMode, NicModel, OsType, VgaMode, VmConfig,
     STANDARD_RESOLUTIONS,
 };
+use crate::profiles::OsProfile;
 use crate::ui::create_dialog::{entry_to_opt_path, field_label, resolution_index, wire_iso_picker};
 use gtk4::prelude::*;
 use gtk4::{
@@ -64,15 +65,8 @@ pub fn show_settings_dialog<F>(
 
     // OS Type
     grid.attach(&field_label("Operating System"), 0, row, 1, 1);
-    let os_dd = DropDown::new(
-        Some(StringList::new(&[
-            OsType::Windows.display_name(),
-            OsType::Linux.display_name(),
-            OsType::MidnightBsd.display_name(),
-            OsType::FreeBsd.display_name(),
-        ])),
-        None::<gtk4::Expression>,
-    );
+    let os_names: Vec<&str> = OsType::ALL.iter().map(|o| o.display_name()).collect();
+    let os_dd = DropDown::new(Some(StringList::new(&os_names)), None::<gtk4::Expression>);
     os_dd.set_selected(vm.os_type.to_index());
     grid.attach(&os_dd, 1, row, 2, 1);
     row += 1;
@@ -121,10 +115,11 @@ pub fn show_settings_dialog<F>(
 
     // Memory
     grid.attach(&field_label("Memory (MiB)"), 0, row, 1, 1);
+    let min_mem = OsProfile::for_os(vm.os_type).min_memory_mib;
     let mem_spin = SpinButton::new(
         Some(&Adjustment::new(
-            vm.memory_mib as f64,
-            256.0,
+            (vm.memory_mib.max(min_mem)) as f64,
+            min_mem as f64,
             131072.0,
             256.0,
             1024.0,
@@ -209,8 +204,9 @@ pub fn show_settings_dialog<F>(
     grid.attach(&nic_box, 1, row, 2, 1);
     row += 1;
 
-    // Display Resolution
-    grid.attach(&field_label("Display Size"), 0, row, 1, 1);
+    // Display Resolution & VGA Mode
+    grid.attach(&field_label("Display & VGA"), 0, row, 1, 1);
+    let disp_box = GtkBox::new(Orientation::Horizontal, 8);
     let res_labels: Vec<String> = STANDARD_RESOLUTIONS
         .iter()
         .map(|(w, h)| format!("{w} × {h}"))
@@ -218,7 +214,19 @@ pub fn show_settings_dialog<F>(
     let res_refs: Vec<&str> = res_labels.iter().map(|s| s.as_str()).collect();
     let res_dd = DropDown::new(Some(StringList::new(&res_refs)), None::<gtk4::Expression>);
     res_dd.set_selected(resolution_index(vm.display_width, vm.display_height));
-    grid.attach(&res_dd, 1, row, 2, 1);
+    let vga_dd = DropDown::new(
+        Some(StringList::new(&[
+            VgaMode::Io.display_name(),
+            VgaMode::Off.display_name(),
+            VgaMode::On.display_name(),
+        ])),
+        None::<gtk4::Expression>,
+    );
+    vga_dd.set_selected(vm.vga_mode.to_index());
+    vga_dd.set_hexpand(true);
+    disp_box.append(&res_dd);
+    disp_box.append(&vga_dd);
+    grid.attach(&disp_box, 1, row, 2, 1);
     row += 1;
 
     // VNC Bind & Port
@@ -308,6 +316,17 @@ pub fn show_settings_dialog<F>(
     dialog.set_child(Some(&scroller));
 
     {
+        let mem_c = mem_spin.clone();
+        os_dd.connect_selected_notify(move |dd| {
+            let prof = OsProfile::for_os(OsType::from_index(dd.selected()));
+            mem_c.adjustment().set_lower(prof.min_memory_mib as f64);
+            if (mem_c.value() as u32) < prof.min_memory_mib {
+                mem_c.set_value(prof.min_memory_mib as f64);
+            }
+        });
+    }
+
+    {
         let net_param_c = net_param_entry.clone();
         net_mode_dd.connect_selected_notify(move |dd| {
             net_param_c.set_sensitive(dd.selected() >= 2);
@@ -378,6 +397,7 @@ pub fn show_settings_dialog<F>(
                 .unwrap_or((1024, 768));
             updated.display_width = dw;
             updated.display_height = dh;
+            updated.vga_mode = VgaMode::from_index(vga_dd.selected());
 
             let bind = vnc_bind_entry.text().trim().to_string();
             updated.vnc_bind = if bind.is_empty() {

@@ -1,6 +1,6 @@
 use crate::model::{
     generate_mac_address, generate_uuid_v4, make_bhyve_name, DiskBus, FirmwareMode, NetworkMode,
-    NicModel, OsType, VmConfig,
+    NicModel, OsType, VgaMode, VmConfig,
 };
 use anyhow::{anyhow, Context, Result};
 use chrono::Utc;
@@ -29,6 +29,7 @@ pub struct NewVmParams {
     pub nic_model: NicModel,
     pub display_width: u16,
     pub display_height: u16,
+    pub vga_mode: VgaMode,
     pub firmware_mode: FirmwareMode,
     pub rtc_utc: bool,
     pub enable_audio: bool,
@@ -168,6 +169,7 @@ impl VmStore {
             mac_address: generate_mac_address(),
             display_width: params.display_width.clamp(640, 1920),
             display_height: params.display_height.clamp(480, 1200),
+            vga_mode: params.vga_mode,
             vnc_bind: "127.0.0.1".to_string(),
             vnc_port,
             vnc_wait: params.vnc_wait,
@@ -410,6 +412,7 @@ mod tests {
                     nic_model: prof.nic_model,
                     display_width: prof.display_width,
                     display_height: prof.display_height,
+                    vga_mode: prof.vga_mode,
                     firmware_mode: FirmwareMode::UefiSingle,
                     rtc_utc: prof.rtc_utc,
                     enable_audio: prof.enable_audio,

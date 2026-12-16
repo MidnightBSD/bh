@@ -47,6 +47,22 @@
     background-color: #b91c1c;
 }
 
+.os-badge-dragonfly {
+    background-color: #0f766e;
+}
+
+.os-badge-openbsd {
+    background-color: #a16207;
+}
+
+.os-badge-netbsd {
+    background-color: #ea580c;
+}
+
+.os-badge-openindiana {
+    background-color: #0284c7;
+}
+
 /* OS Picker Cards in Create Dialog */
 .os-choice-btn {
     padding: 10px 12px;

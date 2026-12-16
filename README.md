@@ -24,6 +24,10 @@ A native graphical desktop application written in Rust and GTK4 for creating, or
 | **Linux** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | Per-VM `UEFI_VARS.fd` preserves GRUB / `systemd-boot` EFI boot entries across reboots. Includes `virtio-rnd` and HDA audio. |
 | **MidnightBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | UEFI GOP framebuffer, `virtio-rnd`, xHCI tablet, and `COM1` serial console log capture. |
 | **FreeBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | UEFI GOP framebuffer, `virtio-rnd`, xHCI tablet, and `COM1` serial console log capture. |
+| **DragonFly BSD** | 2 vCPU / 2 GiB / 32 GiB | `ahci-hd` | `virtio-net` | UTC (`-u`) | AHCI SATA (recommended for DragonFly UEFI & HAMMER2), UEFI GOP framebuffer, xHCI tablet, and `COM1` serial console. |
+| **OpenBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | Uses `fbuf vga=off` for UEFI GOP, VirtIO disk (`sd0`), VirtIO network (`vio0`), `virtio-rnd`, and `com0` serial console. |
+| **NetBSD** | 2 vCPU / 2 GiB / 32 GiB | `virtio-blk` | `virtio-net` | UTC (`-u`) | VirtIO disk (`ld0`), VirtIO network (`vioif0`), `virtio-rnd`, UEFI GOP framebuffer, and `com0` serial console. |
+| **OpenIndiana** | 2 vCPU / 4 GiB min / 40 GiB | `ahci-hd` | `virtio-net` | UTC (`-u`) | Minimum 4 GiB RAM enforced; uses `fbuf vga=off` for UEFI GOP (inside OpenIndiana, override video via `vgapci` (`update_drv -a -i '"pcifb5d,40fb"' vgapci`) or the `vmware`/`scfb` Xorg driver). |
 
 ### Embedded Graphical VM Display
 - **Pure-Rust RFB 3.8 (VNC) Client** rendered directly inside the GTK4 main window — no external VNC viewer required.
@@ -138,7 +142,7 @@ Each VM is stored in its own directory:
 
 - `src/main.rs` — GTK4 application bootstrap
 - `src/model.rs` — VM configuration, OS types, device enums, UUID/MAC/name generators
-- `src/profiles.rs` — Hardware presets for Windows, Linux, MidnightBSD, and FreeBSD
+- `src/profiles.rs` — Hardware presets for Windows, Linux, MidnightBSD, FreeBSD, DragonFly BSD, OpenBSD, NetBSD, and OpenIndiana
 - `src/storage.rs` — JSON persistence, sparse disk creation, sparse-aware cloning, and VNC port allocation
 - `src/bhyve.rs` — `bhyve`/`bhyvectl` command builder, supervisor loop, reboot handling, TAP/bridge management, and log capture
 - `src/vnc/client.rs` — Pure-Rust RFB 3.8 client (`Raw`, `Zlib`, `CopyRect`, `DesktopSize`) and PNG screenshot encoder

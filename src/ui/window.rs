@@ -165,7 +165,9 @@ pub fn build_main_window(app: &Application) {
     let left_actions = GtkBox::new(Orientation::Horizontal, 6);
     let btn_new = Button::with_label("+ New VM");
     btn_new.add_css_class("suggested-action");
-    btn_new.set_tooltip_text(Some("Create a new Windows, Linux, MidnightBSD, or FreeBSD VM"));
+    btn_new.set_tooltip_text(Some(
+        "Create a new Windows, Linux, MidnightBSD, FreeBSD, DragonFly BSD, OpenBSD, NetBSD, or OpenIndiana VM",
+    ));
     let btn_clone = Button::with_label("Copy");
     btn_clone.set_tooltip_text(Some("Clone selected virtual machine"));
     let btn_settings = Button::with_label("Settings");
@@ -296,13 +298,17 @@ pub fn build_main_window(app: &Application) {
         vbox.append(&desc);
         card_btn.set_child(Some(&vbox));
 
-        let col = (idx % 2) as i32;
-        let row = (idx / 2) as i32;
+        let col = (idx % 3) as i32;
+        let row = (idx / 3) as i32;
         quick_grid.attach(&card_btn, col, row, 1, 1);
         quick_create_buttons.push((*os, card_btn));
     }
     welcome_page.append(&quick_grid);
-    main_stack.add_named(&welcome_page, Some("welcome"));
+    let welcome_scroller = ScrolledWindow::new();
+    welcome_scroller.set_vexpand(true);
+    welcome_scroller.set_hexpand(true);
+    welcome_scroller.set_child(Some(&welcome_page));
+    main_stack.add_named(&welcome_scroller, Some("welcome"));
 
     // 2. Selected VM Workspace
     let vm_workspace = GtkBox::new(Orientation::Vertical, 0);
@@ -1423,7 +1429,12 @@ fn rebuild_overview_tab(state: &Rc<RefCell<AppState>>, ui: &UiHandles, vm: &VmCo
         ("MAC Address", vm.mac_address.clone()),
         (
             "Display Resolution",
-            format!("{} × {}", vm.display_width, vm.display_height),
+            format!(
+                "{} × {}  ({})",
+                vm.display_width,
+                vm.display_height,
+                vm.vga_mode.display_name()
+            ),
         ),
         ("VNC Endpoint", format!("{}:{}", vm.vnc_bind, vm.vnc_port)),
         (
@@ -1436,6 +1447,16 @@ fn rebuild_overview_tab(state: &Rc<RefCell<AppState>>, ui: &UiHandles, vm: &VmCo
         ),
     ]);
     net_card.append(&net_grid);
+    if vm.os_type == OsType::OpenIndiana {
+        let oi_note = Label::new(Some(
+            "OpenIndiana Guest Notes: Requires >= 4 GiB RAM. Uses fbuf vga=off for UEFI GOP; if Xorg/MATE needs a video driver override inside OpenIndiana, bind vgapci (update_drv -a -i '\"pcifb5d,40fb\"' vgapci) or configure the vmware/scfb Xorg driver.",
+        ));
+        oi_note.set_wrap(true);
+        oi_note.set_xalign(0.0);
+        oi_note.set_margin_top(6);
+        oi_note.add_css_class("dim-key");
+        net_card.append(&oi_note);
+    }
     ui.overview_container.append(&net_card);
 
     // Card 4: bhyve Command Preview

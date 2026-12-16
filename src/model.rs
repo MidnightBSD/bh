@@ -12,14 +12,22 @@ pub enum OsType {
     Linux,
     MidnightBsd,
     FreeBsd,
+    DragonFlyBsd,
+    OpenBsd,
+    NetBsd,
+    OpenIndiana,
 }
 
 impl OsType {
-    pub const ALL: [OsType; 4] = [
+    pub const ALL: [OsType; 8] = [
         OsType::Windows,
         OsType::Linux,
         OsType::MidnightBsd,
         OsType::FreeBsd,
+        OsType::DragonFlyBsd,
+        OsType::OpenBsd,
+        OsType::NetBsd,
+        OsType::OpenIndiana,
     ];
 
     pub fn display_name(self) -> &'static str {
@@ -28,6 +36,10 @@ impl OsType {
             OsType::Linux => "Linux",
             OsType::MidnightBsd => "MidnightBSD",
             OsType::FreeBsd => "FreeBSD",
+            OsType::DragonFlyBsd => "DragonFly BSD",
+            OsType::OpenBsd => "OpenBSD",
+            OsType::NetBsd => "NetBSD",
+            OsType::OpenIndiana => "OpenIndiana",
         }
     }
 
@@ -37,6 +49,10 @@ impl OsType {
             OsType::Linux => "LNX",
             OsType::MidnightBsd => "MBSD",
             OsType::FreeBsd => "FBSD",
+            OsType::DragonFlyBsd => "DFBSD",
+            OsType::OpenBsd => "OBSD",
+            OsType::NetBsd => "NBSD",
+            OsType::OpenIndiana => "OI",
         }
     }
 
@@ -46,6 +62,10 @@ impl OsType {
             OsType::Linux => "os-badge-linux",
             OsType::MidnightBsd => "os-badge-midnightbsd",
             OsType::FreeBsd => "os-badge-freebsd",
+            OsType::DragonFlyBsd => "os-badge-dragonfly",
+            OsType::OpenBsd => "os-badge-openbsd",
+            OsType::NetBsd => "os-badge-netbsd",
+            OsType::OpenIndiana => "os-badge-openindiana",
         }
     }
 
@@ -63,6 +83,18 @@ impl OsType {
             OsType::FreeBsd => {
                 "UEFI with persistent NVRAM + VirtIO block & NIC + VirtIO RNG + UTC RTC + serial console"
             }
+            OsType::DragonFlyBsd => {
+                "UEFI with persistent NVRAM + AHCI SATA + VirtIO NIC + UTC RTC + xHCI tablet + serial console"
+            }
+            OsType::OpenBsd => {
+                "UEFI (vga=off) + VirtIO block & NIC + VirtIO RNG + UTC RTC + serial console"
+            }
+            OsType::NetBsd => {
+                "UEFI with persistent NVRAM + VirtIO block & NIC + VirtIO RNG + UTC RTC + serial console"
+            }
+            OsType::OpenIndiana => {
+                "illumos UEFI (vga=off, 4 GiB min RAM) + AHCI SATA + VirtIO NIC + vgapci/Xorg video driver notes"
+            }
         }
     }
 
@@ -72,6 +104,10 @@ impl OsType {
             OsType::Linux => 1,
             OsType::MidnightBsd => 2,
             OsType::FreeBsd => 3,
+            OsType::DragonFlyBsd => 4,
+            OsType::OpenBsd => 5,
+            OsType::NetBsd => 6,
+            OsType::OpenIndiana => 7,
         }
     }
 
@@ -80,7 +116,56 @@ impl OsType {
             0 => OsType::Windows,
             1 => OsType::Linux,
             2 => OsType::MidnightBsd,
-            _ => OsType::FreeBsd,
+            3 => OsType::FreeBsd,
+            4 => OsType::DragonFlyBsd,
+            5 => OsType::OpenBsd,
+            6 => OsType::NetBsd,
+            _ => OsType::OpenIndiana,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum VgaMode {
+    /// bhyve default: decode legacy VGA I/O ports (`vga=io`).
+    #[default]
+    Io,
+    /// Disable legacy VGA I/O decode (`vga=off`); recommended for UEFI GOP guests like OpenIndiana and OpenBSD.
+    Off,
+    /// Enable full legacy VGA decode (`vga=on`).
+    On,
+}
+
+impl VgaMode {
+    pub fn display_name(self) -> &'static str {
+        match self {
+            VgaMode::Io => "Default (vga=io)",
+            VgaMode::Off => "UEFI GOP Only (vga=off)",
+            VgaMode::On => "Legacy VGA (vga=on)",
+        }
+    }
+
+    pub fn bhyve_value(self) -> &'static str {
+        match self {
+            VgaMode::Io => "io",
+            VgaMode::Off => "off",
+            VgaMode::On => "on",
+        }
+    }
+
+    pub fn to_index(self) -> u32 {
+        match self {
+            VgaMode::Io => 0,
+            VgaMode::Off => 1,
+            VgaMode::On => 2,
+        }
+    }
+
+    pub fn from_index(idx: u32) -> Self {
+        match idx {
+            0 => VgaMode::Io,
+            1 => VgaMode::Off,
+            _ => VgaMode::On,
         }
     }
 }
@@ -270,6 +355,8 @@ pub struct VmConfig {
     pub mac_address: String,
     pub display_width: u16,
     pub display_height: u16,
+    #[serde(default)]
+    pub vga_mode: VgaMode,
     pub vnc_bind: String,
     pub vnc_port: u16,
     pub vnc_wait: bool,
