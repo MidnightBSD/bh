@@ -2,6 +2,7 @@
 name = "bh"
 version = "0.1.0"
 edition = "2021"
+license = "BSD-2-Clause"
 description = "Graphical GTK4 Virtual Machine Manager for bhyve"
 
 [dependencies]

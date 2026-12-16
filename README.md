@@ -144,3 +144,7 @@ Each VM is stored in its own directory:
 - `src/vnc/client.rs` — Pure-Rust RFB 3.8 client (`Raw`, `Zlib`, `CopyRect`, `DesktopSize`) and PNG screenshot encoder
 - `src/vnc/widget.rs` — Interactive GTK4 `DrawingArea` VM display with keyboard, mouse, scroll, and scaling
 - `src/ui/` — GTK4 main window (`window.rs`), New VM dialog (`create_dialog.rs`), Settings dialog (`settings_dialog.rs`), Clone dialog (`clone_dialog.rs`), detachable display window (`display_window.rs`), and stylesheet (`style.css`)
+
+## License
+
+Licensed under the 2-Clause BSD License. See [LICENSE](LICENSE) for details.
