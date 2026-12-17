@@ -24,6 +24,7 @@ pub fn open_popout_window(
 ) -> Window {
     let win = Window::builder()
         .title(format!("{} — {} (bhyve)", vm.name, vm.os_type.display_name()))
+        .icon_name("org.midnightbsd.bh")
         .default_width((vm.display_width as i32).clamp(800, 1366))
         .default_height((vm.display_height as i32 + 52).clamp(600, 860))
         .build();

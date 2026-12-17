@@ -155,6 +155,7 @@ pub fn build_main_window(app: &Application) {
     let window = ApplicationWindow::builder()
         .application(app)
         .title("BH — bhyve Virtual Machine Manager")
+        .icon_name("org.midnightbsd.bh")
         .default_width(1260)
         .default_height(800)
         .build();

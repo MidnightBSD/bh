@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BH bhyve Manager
+GenericName=Virtual Machine Manager
+Comment=Create and manage bhyve virtual machines
+Exec=bh
+Icon=org.midnightbsd.bh
+Terminal=false
+Categories=System;Emulator;
+Keywords=bhyve;vm;virtual machine;virtualization;hypervisor;bsd;midnightbsd;freebsd;linux;windows;
+StartupNotify=true
+StartupWMClass=org.midnightbsd.bh

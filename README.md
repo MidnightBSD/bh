@@ -110,6 +110,20 @@ cargo build
 cargo test
 ```
 
+### Installing Desktop Entry & Icons
+```sh
+install -m 755 target/release/bh /usr/local/bin/bh
+install -d /usr/local/share/applications
+install -m 644 data/org.midnightbsd.bh.desktop /usr/local/share/applications/
+for sz in 48x48 64x64 128x128 256x256 512x512; do
+    install -d /usr/local/share/icons/hicolor/${sz}/apps
+    install -m 644 data/icons/hicolor/${sz}/apps/org.midnightbsd.bh.png \
+        /usr/local/share/icons/hicolor/${sz}/apps/
+done
+gtk-update-icon-cache -f /usr/local/share/icons/hicolor
+```
+For a per-user install, copy them to `~/.local/share/applications/` and `~/.local/share/icons/hicolor/<size>/apps/` instead.
+
 ## Running
 
 ```sh
